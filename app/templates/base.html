@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-납골당 | {% block title %}공론화된 자들의 안식처{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X-납골당</h1>
+      <p>공론화된 자들의 사이버 안식처</p>
+    </header>
+    <nav>
+      <a href="/">묘지</a>
+      <a href="/submit/">제보하기</a>
+      <a href="/admin/">관리자</a>
+    </nav>
+    {% block content %}{% endblock %}
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

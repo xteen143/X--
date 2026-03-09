@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}제보하기{% endblock %}
+{% block content %}
+<div class="form-container">
+  <h2>제보하기</h2>
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>이름 / 닉네임 *</label>
+      <input type="text" name="name" required placeholder="공론화 대상자의 이름">
+    </div>
+    <div class="form-group">
+      <label>X(트위터) 핸들</label>
+      <input type="text" name="x_handle" placeholder="@없이 입력">
+    </div>
+    <div class="form-group">
+      <label>공론화 요약 *</label>
+      <textarea name="summary" required placeholder="어떤 일이 있었는지 간단히 요약해주세요"></textarea>
+    </div>
+    <div class="form-group">
+      <label>상세 내용</label>
+      <textarea name="detail" placeholder="자세한 내용 (선택)"></textarea>
+    </div>
+    <div class="form-group">
+      <label>대상자 프로필 사진</label>
+      <input type="file" name="profile_image" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>증거 스크린샷</label>
+      <input type="file" name="screenshot" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>제보자 닉네임</label>
+      <input type="text" name="submitted_by" placeholder="익명">
+    </div>
+    <button type="submit" class="btn btn-block">제보 접수</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}묘지{% endblock %}
+{% block content %}
+{% if graves %}
+<div class="graveyard">
+  {% for g in graves %}
+  <a href="/grave/{{ g.id }}" style="text-decoration:none;color:inherit;">
+    <div class="tombstone">
+      {% if g.profile_image %}
+        <img src="{{ g.profile_image }}" alt="{{ g.name }}" class="profile-pic">
+      {% else %}
+        <div class="no-pic">👻</div>
+      {% endif %}
+      <h3>{{ g.name }}</h3>
+      {% if g.x_handle %}
+        <div class="handle">@{{ g.x_handle }}</div>
+      {% endif %}
+      {% if g.epitaph %}
+        <div class="epitaph">"{{ g.epitaph }}"</div>
+      {% else %}
+        <div class="epitaph">{{ g.summary[:40] }}{% if g.summary|length > 40 %}...{% endif %}</div>
+      {% endif %}
+      <div class="rip">R.I.P</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="ghost-empty">👻</div>
+  <p>아직 납골당이 비어있습니다...</p>
+  <p style="margin-top:8px;font-size:0.85rem;">첫 번째 제보를 해보세요</p>
+</div>
+{% endif %}
+{% endblock %}

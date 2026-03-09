@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}관리자 대시보드{% endblock %}
+{% block content %}
+<h3 class="section-title">대기중인 제보 ({{ pending|length }})</h3>
+{% if pending %}
+  {% for m in pending %}
+  <div class="admin-card">
+    {% if m.profile_image %}
+      <img src="{{ m.profile_image }}" alt="{{ m.name }}">
+    {% else %}
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#9b59b6,#e91e8c);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👻</div>
+    {% endif %}
+    <div class="info">
+      <h4>{{ m.name }} {% if m.x_handle %}<span style="color:#9b59b6;font-weight:normal;">@{{ m.x_handle }}</span>{% endif %}</h4>
+      <p>{{ m.summary[:80] }}{% if m.summary|length > 80 %}...{% endif %}</p>
+      <p style="font-size:0.75rem;color:#666;">제보자: {{ m.submitted_by or "익명" }} | {{ m.created_at.strftime('%Y.%m.%d %H:%M') }}</p>
+    </div>
+    <div class="admin-actions">
+      <form method="post" action="/admin/approve/{{ m.id }}" style="display:flex;gap:6px;align-items:center;">
+        <input type="text" name="epitaph" placeholder="묘비명 (선택)">
+        <button class="btn btn-sm btn-approve">승인</button>
+      </form>
+      <form method="post" action="/admin/reject/{{ m.id }}">
+        <button class="btn btn-sm btn-reject">거절</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p style="color:#666;padding:20px 0;">대기중인 제보가 없습니다</p>
+{% endif %}
+
+<h3 class="section-title">승인된 묘비 ({{ approved|length }})</h3>
+{% if approved %}
+  {% for m in approved %}
+  <div class="admin-card">
+    {% if m.profile_image %}
+      <img src="{{ m.profile_image }}" alt="{{ m.name }}">
+    {% else %}
+      <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#9b59b6,#e91e8c);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">👻</div>
+    {% endif %}
+    <div class="info">
+      <h4>{{ m.name }}</h4>
+      <p>{{ m.epitaph or m.summary[:60] }}</p>
+    </div>
+    <a href="/grave/{{ m.id }}" class="btn btn-sm">보기</a>
+  </div>
+  {% endfor %}
+{% else %}
+  <p style="color:#666;padding:20px 0;">아직 승인된 묘비가 없습니다</p>
+{% endif %}
+{% endblock %}
