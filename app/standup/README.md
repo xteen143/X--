@@ -83,15 +83,41 @@ CRON_TZ=Asia/Seoul
 10 11 * * * cd /home/user/X-- && /usr/bin/env python -m app.standup.daily_report >> /var/log/standup.log 2>&1
 ```
 
-## Railway 배포 (Railway note)
+## Railway 크론 배포 (Railway cron deploy)
 
 이 저장소의 웹 앱은 Railway에 배포됩니다. 업무일지 봇은 **별도의 Railway 서비스**
-(스케줄/크론 서비스)로 추가하세요.
+(스케줄/크론 서비스)로 추가하세요. 크론 서비스 전용 설정은 저장소 루트의
+[`railway.cron.json`](../../railway.cron.json)에 들어 있습니다.
 
-- 동일한 저장소를 사용
-- Start command: `python -m app.standup.daily_report`
-- Cron schedule: `10 11 * * *`
-- 두 개의 시크릿 env (`SLACK_BOT_TOKEN`, `ANTHROPIC_API_KEY`) 및 필요한 선택 env 설정
+1. 같은 Railway 프로젝트 안에서 **동일한 GitHub 저장소/브랜치**로 **새 서비스**를
+   생성합니다.
+2. 새 서비스의 **Settings → config-as-code** (Railway Config File 경로)에서 설정
+   파일 경로를 `railway.cron.json`으로 지정합니다. 이렇게 하면 웹 서비스용
+   `railway.json`이 아니라 크론 설정을 사용합니다.
+3. config-as-code 파일 경로를 지정할 수 없는 경우, 서비스 **Settings**에서 직접
+   설정합니다.
+   - **Start Command**: `python -m app.standup.daily_report`
+   - **Cron Schedule**: `10 2 * * *`
+   - **Restart Policy**: `Never`
+4. 새 크론 서비스의 **Variables** 탭에서 필요한 환경 변수를 설정합니다.
+   - 필수: `SLACK_BOT_TOKEN`, `ANTHROPIC_API_KEY`
+   - 선택: `TARGET_CHANNEL`, `TIMEZONE=Asia/Seoul`, `REPORT_PERIOD`,
+     `ANTHROPIC_MODEL`, `SLACK_AUTO_JOIN`
+
+### 타임존 주의 (Timezone)
+
+Railway의 Cron Schedule은 **UTC** 기준입니다. `10 2 * * *` = **02:10 UTC =
+11:10 Asia/Seoul**. KST로 계산하고 싶다면 앱의 `TIMEZONE=Asia/Seoul`을 유지하세요.
+이 값은 "오늘" 메시지 구간(제목/기간)을 계산하며, **크론 트리거 시각과는 무관하게**
+독립적으로 동작합니다.
+
+### 실행 동작 (Run behavior)
+
+크론 서비스는 한 번 실행된 뒤 종료해야 하므로 Restart Policy를 `Never`로 둡니다.
+Railway가 스케줄에 맞춰 서비스를 다시 트리거하며, 배포 로그는 실행마다 남습니다.
+
+11:10에 `REPORT_PERIOD=today`(기본)로 실행하면 **00:00 → 11:10** 구간만 요약합니다.
+전날 하루 전체를 요약하려면 `REPORT_PERIOD=yesterday`로 설정하세요.
 
 기존 `railway.json` / `Procfile`은 웹 서비스를 실행하므로 **수정하지 마세요.**
 
